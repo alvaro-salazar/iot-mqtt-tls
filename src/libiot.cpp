@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
+#include <Wire.h>
 #include <libiot.h>
-#include <SHTSensor.h>
 #include <libota.h>
 #include <libstorage.h>
 
@@ -40,7 +40,6 @@
 #define PRINT(x)
 #endif
 
-SHTSensor sht;     //Sensor SHT21
 String alert = ""; //Mensaje de alerta
 extern const char * client_id;  //ID del cliente MQTT
 
@@ -216,12 +215,21 @@ void setupIoT() {
 
 
 /**
- * Configura el sensor SHT21
+ * RAMA sensor-simulado: no hay SHT21 conectado. Los valores se generan con una
+ * caminata aleatoria acotada, para que las series se vean como una medicion
+ * real (cambios pequenos entre muestras) y no como ruido puro.
  */
+static float simTemperatura = 25.0;  // °C
+static float simHumedad = 60.0;      // %RH
+
+static float aleatorio(float min, float max) {
+  return min + (max - min) * (esp_random() / (float)UINT32_MAX);
+}
+
 void setupSHT() {
-  if (sht.init()) Serial.print("SHT init(): Exitoso\n");
-  else Serial.print("SHT init(): Fallido\n");
-  sht.setAccuracy(SHTSensor::SHT_ACCURACY_MEDIUM); // soportado solo por el SHT3x
+  simTemperatura = aleatorio(20.0, 30.0);
+  simHumedad = aleatorio(40.0, 80.0);
+  Serial.print("SHT init(): SIMULADO (sin sensor, valores aleatorios)\n");
 }
 
 
@@ -233,19 +241,16 @@ bool measure(SensorData * data) {
   if ((millis() - measureTime) >= MEASURE_INTERVAL * 1000 ) {
     PRINTLN("\nMidiendo variables...");
     measureTime = millis();    
-    if (sht.readSample()) {
-        data->temperature = sht.getTemperature();
-        data->humidity = sht.getHumidity();
-        PRINT(" %RH ❖ Temperatura: ");
-        PRINTD(data->humidity, 2);
-        PRINT(" %RH ❖ Temperatura: ");
-        PRINTD(data->temperature, 2);
-        PRINTLN(" °C");
-        return true;
-    } else {
-        Serial.print("Error leyendo la muestra\n");
-        return false;
-    }
+    simTemperatura = constrain(simTemperatura + aleatorio(-0.5, 0.5), 15.0, 35.0);
+    simHumedad = constrain(simHumedad + aleatorio(-2.0, 2.0), 30.0, 90.0);
+    data->temperature = simTemperatura;
+    data->humidity = simHumedad;
+    PRINT("Humedad (simulada): ");
+    PRINTD(data->humidity, 2);
+    PRINT(" %RH ❖ Temperatura (simulada): ");
+    PRINTD(data->temperature, 2);
+    PRINTLN(" °C");
+    return true;
   }
   return false;
 }
