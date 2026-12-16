@@ -32,7 +32,6 @@
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <PubSubClient.h>
-#include <SHTSensor.h>
 #include <time.h>
 
 // Pines del bus I2C. Los de fabrica de la ESP32-S3 son el 8 y el 9, pero en las
@@ -62,7 +61,6 @@ extern time_t now;                  ///< Timestamp de la fecha actual.
 extern long long int measureTime;   ///< Tiempo de la última medición
 extern long long int alertTime;     ///< Tiempo en que inició la última alerta
 extern String alert;                ///< Mensaje para mostrar en la pantalla
-extern SHTSensor sht;               ///< Sensor SHT21
 
 typedef struct {
   float temperature;
@@ -74,7 +72,7 @@ time_t setTime();                   ///< Función setTime que ajusta el tiempo d
 bool measure(SensorData * data);    ///< Función measure que verifica si ya es momento de hacer las mediciones de las variables
 void reconnect();                   ///< Función que se ejecuta cuando se establece conexión con el servidor MQTT
 void setupIoT();                    ///< Función setupIoT que configura el certificado raíz, el servidor MQTT y el puerto
-void setupSHT();                    ///< Función setupSHT que configura el sensor SHT21
+void setupSHT();                    ///< En la rama sensor-simulado inicializa los valores simulados (no hay SHT21)
 void checkMQTT();                   ///< Función checkMQTT que verifica si el dispositivo está conectado al broker MQTT y si no lo está, intenta reconectar
 String checkAlert();                ///< Función checkAlert que verifica si ha llegado alguna alerta al dispositivo
 void receivedCallback(char* topic, byte* payload, unsigned int length); ///< Función receivedCallback que se ejecuta cuando llega un mensaje a la suscripción MQTT
