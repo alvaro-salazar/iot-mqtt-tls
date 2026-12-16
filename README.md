@@ -155,7 +155,7 @@ sudo usermod -aG dialout $USER
 ./run.sh
 ```
 
-El runner debe tener el label `ARM64` (o el que hayas configurado en `ci.yml`).
+El runner debe tener los labels `self-hosted`, `linux` y `x64` (o el que hayas configurado en `ci.yml`).
 
 ---
 

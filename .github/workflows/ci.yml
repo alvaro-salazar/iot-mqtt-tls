@@ -91,7 +91,7 @@ jobs:
   # New repository variable, con nombre HARDWARE_RUNNER y valor true.
   hardware-tests:
     name: Hardware Integration Tests (ESP32-S3)
-    runs-on: [self-hosted, ARM64]
+    runs-on: [self-hosted, linux, x64]
     needs: unit-tests
     # Corre en los PR hacia main y tambien al integrar en main, de modo que la
     # ejecucion que publica el firmware muestra de corrido las tres etapas:
